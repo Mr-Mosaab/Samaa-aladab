@@ -6,6 +6,27 @@ import { Masthead, Spinner } from './Shared'
 const HIFZ_COLOR = '#6fb0c4'
 const SHARH_COLOR = '#c2a25a'
 
+// يجلب كل سجلات الحضور لقصيدة واحدة على دفعات من 1000،
+// فيتخطّى حدّ Supabase الافتراضي الذي كان يقتطع صفوف القصائد الأحدث.
+async function fetchAllAttendance(sb, poemId) {
+  const pageSize = 1000
+  const all = []
+  let from = 0
+  // حدّ أمان 50 صفحة (50 ألف صف) لمنع أي حلقة لا نهائية.
+  for (let page = 0; page < 50; page++) {
+    const { data, error } = await sb
+      .from('attendance')
+      .select('*')
+      .eq('poem_id', poemId)
+      .range(from, from + pageSize - 1)
+    if (error || !data || data.length === 0) break
+    all.push(...data)
+    if (data.length < pageSize) break
+    from += pageSize
+  }
+  return all
+}
+
 export default function StatsPage() {
   const sb = getSupabase()
   const [loading, setLoading] = useState(true)
@@ -16,19 +37,18 @@ export default function StatsPage() {
   const [poemId, setPoemId] = useState('')
   const [weekIdx, setWeekIdx] = useState('0')
 
+  // تحميل الطلاب والقصائد أولاً
   useEffect(() => {
     let alive = true
     async function load() {
       setLoading(true)
-      const [{ data: st }, { data: pm }, { data: at }] = await Promise.all([
+      const [{ data: st }, { data: pm }] = await Promise.all([
         sb.from('students').select('*').eq('is_active', true).order('name'),
         sb.from('poems').select('*').order('start_date'),
-        sb.from('attendance').select('*'),
       ])
       if (!alive) return
       setStudents(st || [])
       setPoems(pm || [])
-      setRows(at || [])
       const current = (pm || []).find((p) => p.is_current) || (pm || [])[0]
       if (current) setPoemId(current.id)
       setLoading(false)
@@ -36,6 +56,19 @@ export default function StatsPage() {
     load()
     return () => { alive = false }
   }, [sb])
+
+  // جلب سجلات الحضور للقصيدة المختارة فقط، مع تقسيم صفحات
+  // لتجاوز حدّ Supabase الافتراضي (1000 صف) مهما كبُر الجدول.
+  useEffect(() => {
+    let alive = true
+    async function loadRows() {
+      if (!poemId) { setRows([]); return }
+      const all = await fetchAllAttendance(sb, poemId)
+      if (alive) setRows(all)
+    }
+    loadRows()
+    return () => { alive = false }
+  }, [poemId, sb])
 
   const currentPoem = poems.find((p) => p.id === poemId)
   const weeks = useMemo(
