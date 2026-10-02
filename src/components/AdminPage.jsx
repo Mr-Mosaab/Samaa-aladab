@@ -6,6 +6,26 @@ import { Masthead, Spinner, Modal } from './Shared'
 const ADMIN_PASSWORD = '1289'
 const SESSION_KEY = 'sama_admin_session'
 
+// يجلب كل سجلات الحضور لقصيدة واحدة على دفعات من 1000،
+// فيتخطّى حدّ Supabase الافتراضي الذي كان يقتطع صفوف القصائد الأحدث.
+async function fetchAllAttendance(sb, poemId) {
+  const pageSize = 1000
+  const all = []
+  let from = 0
+  for (let page = 0; page < 50; page++) {
+    const { data, error } = await sb
+      .from('attendance')
+      .select('*')
+      .eq('poem_id', poemId)
+      .range(from, from + pageSize - 1)
+    if (error || !data || data.length === 0) break
+    all.push(...data)
+    if (data.length < pageSize) break
+    from += pageSize
+  }
+  return all
+}
+
 export default function AdminPage({ notify }) {
   const [authed, setAuthed] = useState(
     () => sessionStorage.getItem(SESSION_KEY) === 'ok'
@@ -63,14 +83,16 @@ function AdminDashboard({ notify, onLogout }) {
 
   async function loadAll() {
     setLoading(true)
-    const [{ data: st }, { data: pm }, { data: at }] = await Promise.all([
+    const [{ data: st }, { data: pm }] = await Promise.all([
       sb.from('students').select('*').order('name'),
       sb.from('poems').select('*').order('start_date'),
-      sb.from('attendance').select('*'),
     ])
     setStudents(st || [])
     setPoems(pm || [])
-    setRows(at || [])
+    // نجلب حضور القصيدة الحالية فقط، مقسّماً على صفحات (لتجاوز حدّ الألف).
+    const current = (pm || []).find((p) => p.is_current) || (pm || [])[0]
+    const at = current ? await fetchAllAttendance(sb, current.id) : []
+    setRows(at)
     setLoading(false)
   }
 
