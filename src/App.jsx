@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { isConfigured } from './supabaseClient'
 import SetupScreen from './components/SetupScreen'
 import RegisterPage from './components/RegisterPage'
+import PoemsPage from './components/PoemsPage'
 import StatsPage from './components/StatsPage'
 import AdminPage from './components/AdminPage'
 import { BottomNav, Toast } from './components/Shared'
@@ -20,6 +21,7 @@ export default function App() {
   return (
     <>
       {page === 'register' && <RegisterPage key="reg" notify={notify} />}
+      {page === 'poems' && <PoemsPage key="poems" notify={notify} />}
       {page === 'stats' && <StatsPage key="stats" />}
       {page === 'admin' && <AdminPage key="admin" notify={notify} />}
 

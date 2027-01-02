@@ -323,6 +323,138 @@ input, select { font-family: var(--body); }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+/* ===== صفحة القصائد ===== */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.poem) { scroll-behavior: smooth; }
+}
+
+/* شريط اختيار الورد: يبقى ظاهراً أثناء القراءة */
+.wird-bar {
+  position: sticky; top: 10px; z-index: 40;
+  display: flex; align-items: stretch; gap: 8px;
+  background: rgba(247, 251, 252, 0.94);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 8px;
+  margin-bottom: 18px;
+}
+.wird-bar .select { flex: 1; min-width: 0; padding: 9px 12px; font-weight: 600; }
+.step, .toggle {
+  min-height: 44px;
+  background: transparent;
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.step { flex: none; width: 44px; display: grid; place-items: center; }
+.toggles { display: flex; gap: 8px; }
+.toggle {
+  flex: 1 1 auto;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 0 12px;
+  font-size: 0.9rem; font-weight: 600;
+  white-space: nowrap;
+}
+.image-btn { flex: none; }
+.step:hover:not(:disabled), .toggle:hover:not(:disabled) { background: rgba(143, 198, 214, 0.12); }
+.step:disabled, .toggle:disabled { color: #b6c9d1; cursor: not-allowed; }
+.toggle .box {
+  width: 22px; height: 22px;
+  border: 2px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  display: grid; place-items: center;
+  font-size: 0.8rem;
+  color: transparent;
+}
+.toggle[aria-pressed="true"]:not(:disabled) .box { background: var(--feather); border-color: var(--feather); color: #fff; }
+
+.poem { padding: 14px; }
+.poem-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 6px 14px 12px; }
+.poem-title h2 { margin: 0; }
+.poem-title span { color: var(--ink-soft); font-size: 0.9rem; }
+
+.wird {
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  padding: 4px 6px 6px;
+  margin-bottom: 8px;
+  scroll-margin-top: 92px; /* حتى لا يغطيه شريط الأوراد */
+  transition: background 0.2s, border-color 0.2s;
+}
+.wird.is-wird { background: rgba(111, 176, 196, 0.3); border-color: var(--feather); }
+.wird.is-rabt { background: rgba(143, 198, 214, 0.13); border: 1.5px dashed var(--cloud); }
+.wird-head {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; min-height: 36px;
+  padding: 4px 8px;
+  background: none; border: none;
+  border-radius: 10px;
+  color: var(--ink-soft);
+  font-size: 0.82rem; font-weight: 600;
+  text-align: start;
+}
+.badge-wird { background: var(--ink); color: #fff; }
+.badge-rabt { background: rgba(111, 176, 196, 0.28); color: var(--ink); }
+
+/* معاينة صورة الورد */
+.wird-image {
+  max-height: 60vh;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  margin-bottom: 14px;
+}
+.wird-image img { display: block; width: 100%; }
+.wird-image + .btn-row .btn { padding-inline: 6px; text-decoration: none; }
+
+/* ما ليس ورداً ولا ربطاً: باهت، ويعود واضحاً عند المرور عليه أو فتح شرحه */
+.wird-head, .verse { transition: opacity 0.2s; }
+.wird.is-dim .wird-head, .wird.is-dim .verse { opacity: 0.36; }
+.wird.is-dim .verse:has([aria-expanded="true"]),
+.wird.is-dim :is(.wird-head, .verse):focus-within { opacity: 1; }
+@media (hover: hover) { .wird.is-dim :is(.wird-head, .verse):hover { opacity: 1; } }
+.focus-on .wird.is-dim { display: none; }
+
+.verse-btn {
+  display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: baseline; gap: 6px;
+  width: 100%;
+  padding: 8px;
+  background: none; border: none;
+  border-radius: 10px;
+  color: var(--ink);
+  text-align: start;
+}
+.verse-btn:hover { background: rgba(255, 255, 255, 0.6); }
+.verse-btn[aria-expanded="true"] { background: #fff; }
+.num { font-family: var(--display); color: #8a6d2b; font-size: 1.05rem; }
+.bayt {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px;
+  font-family: var(--display); font-size: 1.5rem; line-height: 1.9;
+}
+.shatr + .shatr { text-align: end; }
+.sharh {
+  margin: 4px 8px 12px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid rgba(194, 162, 90, 0.55);
+  border-radius: var(--radius-sm);
+  font-size: 0.96rem; line-height: 1.95;
+}
+.sharh strong { display: block; font-family: var(--display); font-size: 1.1rem; color: #8a6d2b; line-height: 1.5; margin-bottom: 2px; }
+
+@media (max-width: 680px) {
+  .wird-bar { flex-wrap: wrap; }
+  .toggles { flex: 1 0 100%; }
+  .toggle { padding: 0 8px; }
+  .poem { padding: 10px; }
+  .wird { scroll-margin-top: 144px; }
+  .bayt { grid-template-columns: minmax(0, 1fr); gap: 0; font-size: min(1.32rem, 5.6vw); }
+}
+@media (max-width: 359px) { .image-btn-label { display: none; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

@@ -27,6 +27,7 @@ export function Spinner() {
 
 const NAV = [
   { id: 'register', label: 'تسجيل', icon: '🪶' },
+  { id: 'poems', label: 'القصائد', icon: '📜' },
   { id: 'stats', label: 'الإحصائيات', icon: '📊' },
   { id: 'admin', label: 'الإدارة', icon: '🔒' },
 ]
